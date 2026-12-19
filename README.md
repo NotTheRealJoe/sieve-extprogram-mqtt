@@ -25,3 +25,19 @@ Copy config.example.json to `config.json` in the working directory where you wil
 
 `clientIdPrefix` will be appended with a 6 character random string, generated when sieve-extprogram-mqtt starts up. This
 can help distinguish between different runtimes of the program.
+
+## Build
+With a go toolchain installed, just run `make` to build the application with its main entrypoint.
+
+## Demo Entrypoint
+The `demo` entrypoint is a simple runner that generates the JSON that would be published to MQTT by the main entrypoint, but just writes it to a given file. This can be useful for examining how a particular email is parsed.
+
+To build the demo application, just run
+```sh
+make demo
+```
+
+To use the demo, run
+```sh
+./sieve-extprogram-mqtt-demo <input email source> <output.json>
+```
