@@ -2,5 +2,8 @@
     "broker": "",
     "port": 1883,
     "clientIdPrefix": "sieve-extprogram-mqtt-",
-    "topic": ""
+    "topic": "",
+    "useSSL": false,
+    "username": "",
+    "password": ""
 }
