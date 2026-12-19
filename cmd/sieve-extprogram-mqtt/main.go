@@ -35,7 +35,9 @@ func main() {
 	}
 
 	config := internal.Config{}
-	json.Unmarshal(confFileContent, &config)
+	if err := json.Unmarshal(confFileContent, &config); err != nil {
+		panic(fmt.Errorf("failed to parse %s: %w", configFilePath, err))
+	}
 
 	client, err := internal.MQTTSetup(config)
 	if err != nil {
@@ -46,7 +48,12 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	json, err := json.Marshal(email)
+	payload, err := json.Marshal(email)
+	if err != nil {
+		panic(err)
+	}
 
-	internal.MQTTPublish(*client, config.Topic, json)
+	if err := internal.MQTTPublish(*client, config.Topic, payload); err != nil {
+		panic(err)
+	}
 }
