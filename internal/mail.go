@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"log"
 	"mime"
 	"mime/multipart"
 	"mime/quotedprintable"
@@ -64,7 +63,7 @@ func readMultipartEmail(msg *mail.Message, mediaTypeParams map[string]string) (m
 			break
 		}
 		if err != nil {
-			log.Fatalf("Error reading part: %v", err)
+			return nil, fmt.Errorf("error reading part: %v", err)
 		}
 
 		// Decode part based on its encoding - quoted-printable or "raw"
@@ -72,11 +71,11 @@ func readMultipartEmail(msg *mail.Message, mediaTypeParams map[string]string) (m
 		if part.Header.Get("Content-Transfer-Encoding") == "quoted-printable" {
 			qpReader := quotedprintable.NewReader(part)
 			if _, err := io.Copy(&decodedPart, qpReader); err != nil {
-				log.Fatalf("Error decoding quoted-printable part: %v", err)
+				return nil, fmt.Errorf("error decoding quoted-printable part: %v", err)
 			}
 		} else {
 			if _, err := io.Copy(&decodedPart, part); err != nil {
-				log.Fatalf("Error reading part: %v", err)
+				return nil, fmt.Errorf("error reading part: %v", err)
 			}
 		}
 
