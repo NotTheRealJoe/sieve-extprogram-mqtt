@@ -42,7 +42,7 @@ func MQTTSetup(config Config) (*mqtt.Client, error) {
 		broker = fmt.Sprintf("ssl://%s:%d", config.Broker, config.Port)
 		tlsConfig, err := newTLSConfig()
 		if err != nil {
-			panic(err)
+			return nil, err
 		}
 		opts.SetTLSConfig(tlsConfig)
 	} else {
@@ -51,7 +51,11 @@ func MQTTSetup(config Config) (*mqtt.Client, error) {
 	opts.SetUsername(config.Username)
 	opts.SetPassword(config.Password)
 	opts.AddBroker(broker)
-	opts.SetClientID("sieve-extprogram-mqtt-" + randString(6))
+	clientIDPrefix := config.ClientIDPrefix
+	if clientIDPrefix == "" {
+		clientIDPrefix = "sieve-extprogram-mqtt-"
+	}
+	opts.SetClientID(clientIDPrefix + randString(6))
 	opts.OnConnectionLost = connectLostHandler
 
 	client := mqtt.NewClient(opts)
@@ -61,7 +65,8 @@ func MQTTSetup(config Config) (*mqtt.Client, error) {
 	return &client, nil
 }
 
-func MQTTPublish(client mqtt.Client, topic string, message []byte) {
+func MQTTPublish(client mqtt.Client, topic string, message []byte) error {
 	token := client.Publish(topic, 0, false, message)
 	token.Wait()
+	return token.Error()
 }
