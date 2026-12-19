@@ -7,6 +7,7 @@ import (
 	"math/rand"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
+	"github.com/nottherealjoe/sieve-extprogram-mqtt/internal/config"
 )
 
 var randStrRunes = []rune("abcdefghijklmnopqrstuvwxyz1234567890")
@@ -29,7 +30,7 @@ func newTLSConfig() (*tls.Config, error) {
 	}, nil
 }
 
-func MQTTSetup(config Config) (*mqtt.Client, error) {
+func MQTTSetup(cfg config.Config) (*mqtt.Client, error) {
 	// TODO: Automatically try reconnecting
 	var connectLostHandler mqtt.ConnectionLostHandler = func(client mqtt.Client, err error) {
 		fmt.Printf("Connect lost: %v", err)
@@ -38,20 +39,20 @@ func MQTTSetup(config Config) (*mqtt.Client, error) {
 
 	opts := mqtt.NewClientOptions()
 	var broker string
-	if config.UseSSL {
-		broker = fmt.Sprintf("ssl://%s:%d", config.Broker, config.Port)
+	if cfg.UseSSL {
+		broker = fmt.Sprintf("ssl://%s:%d", cfg.Broker, cfg.Port)
 		tlsConfig, err := newTLSConfig()
 		if err != nil {
 			return nil, err
 		}
 		opts.SetTLSConfig(tlsConfig)
 	} else {
-		broker = fmt.Sprintf("tcp://%s:%d", config.Broker, config.Port)
+		broker = fmt.Sprintf("tcp://%s:%d", cfg.Broker, cfg.Port)
 	}
-	opts.SetUsername(config.Username)
-	opts.SetPassword(config.Password)
+	opts.SetUsername(cfg.Username)
+	opts.SetPassword(cfg.Password)
 	opts.AddBroker(broker)
-	clientIDPrefix := config.ClientIDPrefix
+	clientIDPrefix := cfg.ClientIDPrefix
 	if clientIDPrefix == "" {
 		clientIDPrefix = "sieve-extprogram-mqtt-"
 	}
