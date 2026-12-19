@@ -1,6 +1,6 @@
 config.json
 examples/
-sieve-extprogram-mqtt
-sieve-extprogram-mqtt-demo
+/sieve-extprogram-mqtt
+/sieve-extprogram-mqtt-demo
 
 .vscode/
